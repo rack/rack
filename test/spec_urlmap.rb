@@ -257,18 +257,20 @@ describe Rack::URLMap do
   it "not fall back to default host for known host with different case" do
     map = Rack::Lint.new(Rack::URLMap.new(
       "http://example.org/foo" => lambda { |env|
-        [200, { "content-type" => "text/plain", "x-position" => "foo" }, [""]]
+        [200, { "content-type" => "text/plain" }, [""]]
       },
       "/" => lambda { |env|
-        [200, { "content-type" => "text/plain", "x-position" => "default" }, [""]]
+        [200, { "content-type" => "text/plain" }, [""]]
       }
     ))
 
-    res = Rack::MockRequest.new(map).get("/bar", "HTTP_HOST" => "example.org", "SERVER_NAME" => "other.org")
-    res.must_be :not_found?
+    ["example.org", "EXAMPLE.ORG"].each do |host|
+      res = Rack::MockRequest.new(map).get("/foo", "HTTP_HOST" => host, "SERVER_NAME" => "other.org")
+      res.must_be :ok?
 
-    res = Rack::MockRequest.new(map).get("/bar", "HTTP_HOST" => "EXAMPLE.ORG", "SERVER_NAME" => "other.org")
-    res.must_be :not_found?
+      res = Rack::MockRequest.new(map).get("/bar", "HTTP_HOST" => host, "SERVER_NAME" => "other.org")
+      res.must_be :not_found?
+    end
   end
 
   it "not allow locations unless they start with /" do
