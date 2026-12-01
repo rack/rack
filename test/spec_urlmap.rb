@@ -257,16 +257,17 @@ describe Rack::URLMap do
   it "not fall back to default host for known host with different case" do
     map = Rack::Lint.new(Rack::URLMap.new(
       "http://example.org/foo" => lambda { |env|
-        [200, { "content-type" => "text/plain" }, [""]]
+        [200, { "content-type" => "text/plain" }, ["foo"]]
       },
       "/" => lambda { |env|
-        [200, { "content-type" => "text/plain" }, [""]]
+        [200, { "content-type" => "text/plain" }, ["default"]]
       }
     ))
 
     ["example.org", "EXAMPLE.ORG"].each do |host|
       res = Rack::MockRequest.new(map).get("/foo", "HTTP_HOST" => host, "SERVER_NAME" => "other.org")
       res.must_be :ok?
+      res.body.must_equal "foo"
 
       res = Rack::MockRequest.new(map).get("/bar", "HTTP_HOST" => host, "SERVER_NAME" => "other.org")
       res.must_be :not_found?
