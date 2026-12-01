@@ -27,7 +27,7 @@ module Rack
       @mapping = map.map { |location, app|
         if location =~ %r{\Ahttps?://(.*?)(/.*)}
           host, location = $1, $2
-          @known_hosts << host
+          @known_hosts << host.downcase
         else
           host = nil
         end
@@ -55,7 +55,7 @@ module Rack
       is_same_server = casecmp?(http_host, server_name) ||
                        casecmp?(http_host, "#{server_name}:#{server_port}")
 
-      is_host_known = @known_hosts.include? http_host
+      is_host_known = !http_host.nil? && @known_hosts.include?(http_host.downcase)
 
       @mapping.each do |host, location, match, app|
         unless casecmp?(http_host, host) \
