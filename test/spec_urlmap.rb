@@ -254,6 +254,23 @@ describe Rack::URLMap do
     res["x-scriptname"].must_equal ""
   end
 
+  it "not fall back to default host for known host with different case" do
+    map = Rack::Lint.new(Rack::URLMap.new(
+      "http://example.org/foo" => lambda { |env|
+        [200, { "content-type" => "text/plain", "x-position" => "foo" }, [""]]
+      },
+      "/" => lambda { |env|
+        [200, { "content-type" => "text/plain", "x-position" => "default" }, [""]]
+      }
+    ))
+
+    res = Rack::MockRequest.new(map).get("/bar", "HTTP_HOST" => "example.org", "SERVER_NAME" => "other.org")
+    res.must_be :not_found?
+
+    res = Rack::MockRequest.new(map).get("/bar", "HTTP_HOST" => "EXAMPLE.ORG", "SERVER_NAME" => "other.org")
+    res.must_be :not_found?
+  end
+
   it "not allow locations unless they start with /" do
     lambda do
       Rack::URLMap.new("a/" => lambda { |env| })
