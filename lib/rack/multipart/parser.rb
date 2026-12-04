@@ -530,7 +530,11 @@ module Rack
           if filename_star
             encoding, _, filename = filename_star.split("'", 3)
             filename = normalize_filename(filename || '')
-            filename.force_encoding(find_encoding(encoding))
+            filename_encoding = find_encoding(encoding)
+            # An ASCII-incompatible charset (e.g. UTF-16) cannot be applied to the raw bytes without
+            # breaking later string operations, so keep the bytes as binary, as for unknown charsets.
+            filename_encoding = Encoding::BINARY unless filename_encoding.ascii_compatible?
+            filename.force_encoding(filename_encoding)
           elsif filename
             filename = normalize_filename(filename)
           end

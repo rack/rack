@@ -346,6 +346,17 @@ describe Rack::Multipart do
     end
   end
 
+  it "does not raise for a filename* with an ASCII-incompatible charset" do
+    %w[UTF-16LE UTF-16BE UTF-32LE].each do |charset|
+      body = "--boundary\r\nContent-Disposition: form-data; name=\"file\"; filename*=#{charset}''a%00b%00\r\nContent-Type: text/plain\r\n\r\ncontents\r\n--boundary--\r\n"
+      env = Rack::MockRequest.env_for("/", "CONTENT_TYPE" => "multipart/form-data; boundary=boundary", input: body)
+      params = Rack::Multipart.parse_multipart(env)
+      params["file"][:filename].encoding.must_equal Encoding::BINARY
+      params["file"][:filename].must_equal "a\0b\0".b
+      params["file"][:tempfile].read.must_equal "contents"
+    end
+  end
+
   it "does not raise for a filename* without a charset" do
     { "filename*=" => nil, "filename*=\"\"" => nil, "filename*=''a.txt" => "a.txt" }.each do |param, filename|
       body = "--boundary\r\nContent-Disposition: form-data; name=\"file\"; #{param}\r\nContent-Type: text/plain\r\n\r\ncontents\r\n--boundary--\r\n"
