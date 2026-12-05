@@ -131,6 +131,7 @@ module Rack
 
       if can_serve(actual_path)
         if overwrite_file_path(path)
+          original_path = path
           env[PATH_INFO] = (add_index_root?(path) ? path + @index : @urls[path])
         elsif @gzip && env['HTTP_ACCEPT_ENCODING'] && /\bgzip\b/.match?(env['HTTP_ACCEPT_ENCODING'])
           path = env[PATH_INFO]
@@ -149,7 +150,11 @@ module Rack
         end
 
         path = env[PATH_INFO]
-        response ||= @file_server.call(env)
+        begin
+          response ||= @file_server.call(env)
+        ensure
+          env[PATH_INFO] = original_path if original_path
+        end
 
         if @cascade && response[0] == 404
           return @app.call(env)
