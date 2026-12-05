@@ -354,4 +354,34 @@ describe Rack::Static do
       end
     end
   end
+
+  it "restores PATH_INFO when cascading after an index rewrite" do
+    echo_path = lambda { |env| [200, { "content-type" => "text/plain" }, [env["PATH_INFO"]]] }
+    opts = OPTIONS.merge(urls: [""], index: "index.html", cascade: true)
+    request = Rack::MockRequest.new(static(Rack::Lint.new(echo_path), opts))
+
+    res = request.get("/other/")
+    res.must_be :ok?
+    res.body.must_equal "/other/"
+  end
+
+  it "restores PATH_INFO when cascading after a Hash urls rewrite" do
+    echo_path = lambda { |env| [200, { "content-type" => "text/plain" }, [env["PATH_INFO"]]] }
+    opts = OPTIONS.merge(urls: { "/" => "missing.html" }, cascade: true)
+    request = Rack::MockRequest.new(static(Rack::Lint.new(echo_path), opts))
+
+    res = request.get("/")
+    res.must_be :ok?
+    res.body.must_equal "/"
+  end
+
+  it "restores PATH_INFO after serving a rewritten path" do
+    opts = OPTIONS.merge(urls: { "/" => "static/index.html" })
+    app = static(DummyApp.new, opts)
+    env = Rack::MockRequest.env_for("/")
+
+    status, _headers, _body = app.call(env)
+    status.must_equal 200
+    env["PATH_INFO"].must_equal "/"
+  end
 end
