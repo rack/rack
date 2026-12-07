@@ -243,9 +243,7 @@ module Rack
           @stream.close_read if @stream.respond_to?(:close_read)
         end
 
-        def close_write
-          close
-        end
+        alias close_write close
 
         def closed?
           @closed
