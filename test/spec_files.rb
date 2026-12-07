@@ -356,6 +356,29 @@ content-range: bytes 60-80/209\r
     res['content-length'].must_equal "209"
   end
 
+  it "ignores byte ranges on HEAD requests" do
+    req = Rack::MockRequest.new(files(DOCROOT))
+    ["bytes=22-33", "bytes=22-33,60-80"].each do |range|
+      res = req.head("/cgi/test", "HTTP_RANGE" => range)
+
+      res.status.must_equal 200
+      res["content-length"].must_equal "209"
+      res["content-range"].must_be_nil
+      res["content-type"].must_equal "text/plain"
+      res.body.must_be :empty?
+    end
+  end
+
+  it "serves a HEAD request directly even if its byte range is unsatisfiable" do
+    env = Rack::MockRequest.env_for("/cgi/test", method: "HEAD", "HTTP_RANGE" => "bytes=1234-5678")
+    status, headers, body = Rack::Files.new(nil).serving(Rack::Request.new(env), File.join(DOCROOT, "cgi/test"))
+
+    status.must_equal 200
+    headers["content-length"].must_equal "209"
+    headers["content-range"].must_be_nil
+    body.must_be :empty?
+  end
+
   it "defaults to a MIME type of text/plain" do
     req = Rack::MockRequest.new(Rack::Lint.new(Rack::Files.new(DOCROOT)))
     res = req.get "/cgi/test"

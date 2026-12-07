@@ -191,7 +191,7 @@ quickly and without doing the same web stuff all over:
 * `Rack::Directory` for serving files under a given directory, with directory
   indexes.
 * `Rack::Files` for serving files under a given directory, without directory
-  indexes.
+  indexes. Byte ranges apply to GET requests only.
 * `Rack::MediaType` for parsing content-type headers.
 * `Rack::Mime` for determining content-type based on file extension.
 * `Rack::RewindableInput` for making any IO object rewindable, using a temporary
