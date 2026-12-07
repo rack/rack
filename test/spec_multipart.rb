@@ -1311,7 +1311,10 @@ content-type: image/jpeg\r
 
   it "builds nested multipart body using array" do
     files = Rack::Multipart::UploadedFile.new(multipart_file("file1.txt"))
-    data  = Rack::Multipart.build_multipart("people" => [{ "submit-name" => "Larry", "files" => files }])
+    data  = Rack::Multipart.build_multipart("people" => [
+      { "submit-name" => "Larry", "files" => files },
+      { "submit-name" => "Jane", "files" => files },
+    ])
 
     options = {
       "CONTENT_TYPE" => "multipart/form-data; boundary=AaB03x",
@@ -1320,9 +1323,22 @@ content-type: image/jpeg\r
     }
     env = Rack::MockRequest.env_for("/", options)
     params = Rack::Multipart.parse_multipart(env)
-    params["people"][0]["submit-name"].must_equal "Larry"
+    params["people"].map { |person| person["submit-name"] }.must_equal ["Larry", "Jane"]
     params["people"][0]["files"][:filename].must_equal "file1.txt"
     params["people"][0]["files"][:tempfile].read.must_equal "contents"
+    params["people"][1]["files"][:tempfile].read.must_equal "contents"
+  end
+
+  it "builds multipart arrays of text fields and files" do
+    uploads = [["one.txt", "first"], ["two.txt", "second"]]
+    files = uploads.map do |name, contents|
+      Rack::Multipart::UploadedFile.new(filename: name, io: StringIO.new(contents))
+    end
+    env = Rack::MockRequest.env_for("/", method: "POST", params: { "tags" => ["red", "blue"], "files" => files })
+    params = Rack::Multipart.parse_multipart(env)
+
+    params["tags"].must_equal ["red", "blue"]
+    params["files"].map { |file| [file[:filename], file[:tempfile].read] }.must_equal uploads
   end
 
   it "builds nested multipart body using hash" do
