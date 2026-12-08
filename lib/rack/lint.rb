@@ -239,12 +239,12 @@ module Rack
         ##
         ## ==== <tt>REQUEST_PATH</tt>
         ##
-        ## Optional. The path component of the request target (without the query string). If present, it must be a <tt>String</tt>.
+        ## The optional full path of the request URL, excluding any <tt>QUERY_STRING</tt>. This value may be percent-encoded when originating from a URL.
 
         ##
         ## ==== <tt>REQUEST_URI</tt>
         ##
-        ## Optional. The raw request target from the HTTP request line (or <tt>:path</tt> pseudo-header in HTTP/2+), including any query string. If present, it must be a <tt>String</tt>.
+        ## The optional request target, as defined by {RFC9110}[https://datatracker.ietf.org/doc/html/rfc9110#target.resource] (or the <tt>:path</tt> pseudo-header in HTTP/2+), including any <tt>QUERY_STRING</tt>. This value may be percent-encoded when originating from a URL.
 
         ##
         ## ==== <tt>SERVER_NAME</tt>
