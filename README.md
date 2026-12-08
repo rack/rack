@@ -185,8 +185,7 @@ quickly and without doing the same web stuff all over:
 * `Rack::Response` for convenient generation of HTTP replies and cookie
   handling.
 * `Rack::MockRequest` and `Rack::MockResponse` for efficient and quick testing
-  of Rack application without real HTTP round-trips. When posting a form with
-  an uploaded file, arrays in `:params` produce repeated multipart fields in order.
+  of Rack application without real HTTP round-trips.
 * `Rack::Cascade` for trying additional Rack applications if an application
   returns a not found or method not supported response.
 * `Rack::Directory` for serving files under a given directory, with directory
