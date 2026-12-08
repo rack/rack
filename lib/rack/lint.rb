@@ -237,6 +237,16 @@ module Rack
         assert_required(QUERY_STRING)
 
         ##
+        ## ==== <tt>REQUEST_PATH</tt>
+        ##
+        ## Optional. The path component of the request target (without the query string). If present, it must be a <tt>String</tt>.
+
+        ##
+        ## ==== <tt>REQUEST_URI</tt>
+        ##
+        ## Optional. The raw request target from the HTTP request line (or <tt>:path</tt> pseudo-header in HTTP/2+), including any query string. If present, it must be a <tt>String</tt>.
+
+        ##
         ## ==== <tt>SERVER_NAME</tt>
         ##
         ## Must be a valid host, as defined by {RFC3986}[https://datatracker.ietf.org/doc/html/rfc3986#section-3.2.2].
