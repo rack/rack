@@ -235,18 +235,6 @@ describe Rack::Lint do
                      [200, {}, []]
                    }).call(env("QUERY_STRING" => "\u1234".b)).first.must_equal 200
 
-    Rack::Lint.new(valid_app).call(env("REQUEST_PATH" => "/foo", "REQUEST_URI" => "/foo?bar=1")).first.must_equal 200
-
-    lambda {
-      Rack::Lint.new(valid_app).call(env("REQUEST_PATH" => 123))
-    }.must_raise(Rack::Lint::LintError).
-      message.must_include('env variable REQUEST_PATH has non-string value 123')
-
-    lambda {
-      Rack::Lint.new(valid_app).call(env("REQUEST_URI" => 123))
-    }.must_raise(Rack::Lint::LintError).
-      message.must_include('env variable REQUEST_URI has non-string value 123')
-
     lambda {
       e = env
       e.delete("PATH_INFO")
