@@ -130,13 +130,20 @@ module Rack
             gzip.flush if @sync
           }
         end
+        finished = true
       ensure
+        # Don't write the gzip trailer if the body raised, so the client can
+        # tell that the response is incomplete.
+        @writer = proc {} unless finished || @writer_raised
         gzip.finish
       end
 
       # Call the block passed to #each with the gzipped data.
       def write(data)
         @writer.call(data)
+      rescue
+        @writer_raised = true
+        raise
       end
 
       # Close the original body if possible.
