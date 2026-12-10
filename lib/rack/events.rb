@@ -46,7 +46,8 @@ module Rack
   #
   # * on_error(request, response, error)
   #
-  #   An exception has occurred in the application or an `on_commit` event.
+  #   An exception has occurred in the application or in an `on_start` or
+  #   `on_commit` event.
   #   This method will get the request, the response (if available) and the
   #   exception that was raised.
   #
@@ -125,15 +126,19 @@ module Rack
 
     def call(env)
       request = make_request env
-      on_start request, nil
 
       begin
+        on_start request, nil
         status, headers, body = @app.call request.env
         response = make_response status, headers, body
         on_commit request, response
       rescue StandardError => e
-        on_error request, response, e
-        on_finish request, response
+        body.close if body.respond_to?(:close)
+        begin
+          on_error request, response, e
+        ensure
+          on_finish request, response
+        end
         raise
       end
 
