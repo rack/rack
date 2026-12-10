@@ -652,6 +652,24 @@ describe Rack::Response do
     res.finish.last.must_equal ["Large", " larg", "e fil", "e con", "tent", " written"]
   end
 
+  it "closes the original body when it raises while being buffered" do
+    body = Object.new
+    def body.each
+      yield "part"
+      raise IOError, "upstream failed"
+    end
+    def body.close
+      @closed = true
+    end
+    def body.closed?
+      @closed == true
+    end
+
+    res = Rack::Response.new(body)
+    lambda { res.write(" written") }.must_raise IOError
+    body.must_be :closed?
+  end
+
   it "calls close on #body" do
     res = Rack::Response.new
     res.body = StringIO.new
