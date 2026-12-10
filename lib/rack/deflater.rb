@@ -75,7 +75,7 @@ module Rack
       when "gzip"
         headers['content-encoding'] = "gzip"
         headers.delete(CONTENT_LENGTH)
-        response[2] = GzipStream.new(body, GZIP_MTIME, @sync)
+        response[2] = GzipStream.new(body, GZIP_MTIME, @sync) unless env[REQUEST_METHOD] == HEAD
         response
       when "identity"
         response
@@ -83,7 +83,7 @@ module Rack
         if deflater = @deflaters&.[](encoding)
           headers['content-encoding'] = encoding
           headers.delete(CONTENT_LENGTH)
-          response[2] = deflater.call(headers, body)
+          response[2] = deflater.call(headers, body) unless env[REQUEST_METHOD] == HEAD
           response
         else
           # Only possible encoding values here are 'gzip', 'identity', and nil
@@ -149,9 +149,11 @@ module Rack
 
     # Whether the body should be compressed.
     def should_deflate?(env, status, headers, body)
-      # Skip compressing empty entity body responses and responses with
-      # no-transform set.
+      # Skip compressing empty entity body responses, partial content
+      # responses (their content-range describes the uncompressed body)
+      # and responses with no-transform set.
       if Utils::STATUS_WITH_NO_ENTITY_BODY.key?(status.to_i) ||
+          status.to_i == 206 ||
           /\bno-transform\b/.match?(headers[CACHE_CONTROL].to_s) ||
           headers['content-encoding']&.!~(/\bidentity\b/)
         return false
