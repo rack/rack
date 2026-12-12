@@ -209,7 +209,7 @@ This environment variable sets the default for the maximum query string bytesize
 that `Rack::QueryParser` will attempt to parse.  Attempts to use a query string
 or application/x-www-form-urlencoded request body that exceeds this number of
 bytes will result in a `Rack::QueryParser::QueryLimitError` exception. If this
-enviroment variable is provided, it must be an integer, or `Rack::QueryParser`
+environment variable is provided, it must be an integer, or `Rack::QueryParser`
 will raise an exception.
 If the value is negative, the bytesize limit is disabled.
 
@@ -223,7 +223,7 @@ This environment variable sets the default for the maximum number of query
 parameters that `Rack::QueryParser` will attempt to parse.  Attempts to use a
 query string or application/x-www-form-urlencoded request body with more
 parameters than this will result in a `Rack::QueryParser::QueryLimitError`
-exception. If this enviroment variable is provided, it must be an integer, or
+exception. If this environment variable is provided, it must be an integer, or
 `Rack::QueryParser` will raise an exception.
 If the value is negative, the params limit is disabled.
 
