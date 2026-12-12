@@ -96,10 +96,15 @@ module Rack
       status = 200
       size = filesize path
 
+      if request.head?
+        headers[CONTENT_LENGTH] = size.to_s
+        return [status, headers, []]
+      end
+
       ranges = Rack::Utils.get_byte_ranges(request.get_header('HTTP_RANGE'), size)
       if ranges.nil?
         # No ranges:
-        ranges = [0..size - 1]
+        body = Iterator.new(path, [0..size - 1], mime_type: mime_type, size: size)
       elsif ranges.empty?
         # Unsatisfiable. Return error, and file size:
         response = fail(416, "Byte range unsatisfiable")
@@ -107,8 +112,6 @@ module Rack
         return response
       else
         # Partial content
-        partial_content = true
-
         if ranges.size == 1
           range = ranges[0]
           headers["content-range"] = "bytes #{range.begin}-#{range.end}/#{size}"
@@ -122,12 +125,6 @@ module Rack
       end
 
       headers[CONTENT_LENGTH] = size.to_s
-
-      if request.head?
-        body = []
-      elsif !partial_content
-        body = Iterator.new(path, ranges, mime_type: mime_type, size: size)
-      end
 
       [status, headers, body]
     end
