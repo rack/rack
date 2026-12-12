@@ -130,7 +130,7 @@ module Rack
           if params.is_a?(Hash)
             if data = Rack::Multipart.build_multipart(params)
               opts[:input] = data
-              opts["CONTENT_LENGTH"] ||= data.length.to_s
+              opts["CONTENT_LENGTH"] ||= data.bytesize.to_s
               opts["CONTENT_TYPE"] = "multipart/form-data; boundary=#{Rack::Multipart::MULTIPART_BOUNDARY}"
             else
               opts[:input] = Utils.build_nested_query(params)

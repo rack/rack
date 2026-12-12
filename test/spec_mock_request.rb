@@ -284,6 +284,15 @@ describe Rack::MockRequest do
     env["mock.postdata"].gsub("\r", "").length.must_equal 206
   end
 
+  it "counts bytes in the content length of a multipart request" do
+    title = "こんにちは、世界"
+    file = Rack::Multipart::UploadedFile.new(filename: "hello.txt", io: StringIO.new("hello"))
+    env = Rack::MockRequest.env_for("/", method: "POST", params: { "title" => title, "file" => file })
+
+    env["CONTENT_LENGTH"].must_equal env["rack.input"].size.to_s
+    Rack::Request.new(env).POST["title"].must_equal title
+  end
+
   it "behave valid according to the Rack spec" do
     url = "https://bla.example.org:9292/meh/foo?bar"
     Rack::MockRequest.new(app).get(url, lint: true).
