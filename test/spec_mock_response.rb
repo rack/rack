@@ -158,6 +158,11 @@ describe Rack::MockResponse do
     res.cookie("i_dont_exist").must_be_nil
   end
 
+  it "preserves an empty cookie value without attributes" do
+    res = Rack::MockResponse.new(200, { "set-cookie" => "theme=" }, [])
+    res.cookie("theme").value.must_equal [""]
+  end
+
   it "parses multiple set-cookie headers provided as hash with array value" do
     cookie_headers = { "set-cookie" => ["array=awesome", "multiple=times"]}
     res = Rack::MockRequest.new(->(env) { [200, cookie_headers, [""]] }).get("")
