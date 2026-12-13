@@ -272,6 +272,36 @@ describe Rack::Builder do
     Rack::MockRequest.new(app).get("/c").status.must_equal 200
   end
 
+  it "supports #freeze_app for freezing apps and middleware inside map" do
+    app = builder do
+      freeze_app
+      use Rack::ShowExceptions
+      map '/admin' do
+        use(Class.new do
+          def initialize(app) @app = app end
+          def call(env) @a = 1 if env['PATH_INFO'] == '/a'; @app.call(env) end
+        end)
+        mapped = Object.new
+        def mapped.call(env)
+          @a = 1 if env['PATH_INFO'] == '/b'
+          [200, {}, []]
+        end
+        run mapped
+      end
+      root = Object.new
+      def root.call(env)
+        @a = 1 if env['PATH_INFO'] == '/c'
+        [200, {}, []]
+      end
+      run root
+    end
+
+    Rack::MockRequest.new(app).get("/admin/a").must_be :server_error?
+    Rack::MockRequest.new(app).get("/admin/b").must_be :server_error?
+    Rack::MockRequest.new(app).get("/c").must_be :server_error?
+    Rack::MockRequest.new(app).get("/d").status.must_equal 200
+  end
+
   it 'complains about a missing run' do
     proc do
       Rack::Lint.new Rack::Builder.app { use Rack::ShowExceptions }
