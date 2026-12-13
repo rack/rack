@@ -285,8 +285,13 @@ module Rack
     # Generate a URLMap instance by generating new Rack applications for each
     # map block in this instance.
     def generate_map(default_app, mapping)
+      default_app&.freeze if @freeze_app
       mapped = default_app ? { '/' => default_app } : {}
-      mapping.each { |r, b| mapped[r] = self.class.new(default_app, &b).to_app }
+      mapping.each do |r, b|
+        builder = self.class.new(default_app, &b)
+        builder.freeze_app if @freeze_app
+        mapped[r] = builder.to_app
+      end
       URLMap.new(mapped)
     end
   end

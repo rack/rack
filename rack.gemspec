@@ -30,7 +30,7 @@ Gem::Specification.new do |s|
   s.metadata = {
     "bug_tracker_uri" => "https://github.com/rack/rack/issues",
     "changelog_uri" => "https://github.com/rack/rack/blob/main/CHANGELOG.md",
-    "documentation_uri" => "https://rubydoc.info/github/rack/rack",
+    "documentation_uri" => "https://rack.github.io/rack/",
     "source_code_uri"   => "https://github.com/rack/rack",
     "rubygems_mfa_required" => "true"
   }
