@@ -99,6 +99,10 @@ module Rack
 
       BUFFER_LENGTH = 128 * 1_024
 
+      # Takes the place of the writer when the body raised, so no gzip trailer is written.
+      NOOP_WRITER = proc {}
+      private_constant :NOOP_WRITER
+
       # Initialize the gzip stream.  Arguments:
       # body :: Response body to compress with gzip
       # mtime :: The modification time of the body, used to set the
@@ -108,6 +112,7 @@ module Rack
         @body = body
         @mtime = mtime
         @sync = sync
+        @writer_raised = false
       end
 
       # Yield gzip compressed strings to the given block.
@@ -130,13 +135,20 @@ module Rack
             gzip.flush if @sync
           }
         end
+        finished = true
       ensure
+        # Don't write the gzip trailer if the body raised, so the client can
+        # tell that the response is incomplete.
+        @writer = NOOP_WRITER unless finished || @writer_raised
         gzip.finish
       end
 
       # Call the block passed to #each with the gzipped data.
       def write(data)
         @writer.call(data)
+      rescue
+        @writer_raised = true
+        raise
       end
 
       # Close the original body if possible.
