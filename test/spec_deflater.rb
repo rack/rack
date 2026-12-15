@@ -333,6 +333,27 @@ describe Rack::Deflater do
     end
   end
 
+  it 'do nothing for partial content' do
+    options = {
+      'response_headers' => {
+        'content-range' => 'bytes 0-4/12'
+      }
+    }
+    verify(206, 'Hello', { 'gzip' => nil }, options) do |status, headers, body|
+      headers.wont_include 'content-encoding'
+    end
+  end
+
+  it 'keep the body of HEAD responses empty' do
+    options = {
+      'app_body' => [],
+      'request_headers' => { 'REQUEST_METHOD' => 'HEAD' }
+    }
+    verify(200, '', { 'gzip' => nil }, options) do |status, headers, body|
+      headers['content-encoding'].must_equal 'gzip'
+    end
+  end
+
   it 'do nothing when content-encoding already present' do
     options = {
       'response_headers' => {
