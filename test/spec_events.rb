@@ -149,6 +149,22 @@ module Rack
       ], events
     end
 
+    def test_body_is_closed_if_on_commit_raises
+      events = []
+      app = lambda { |env| [200, {}, BodyProxy.new([]) { events << [:body, :close] }] }
+      se = EventMiddleware.new events
+      def se.on_commit(req, res); raise; end
+      e = Events.new app, [se]
+      assert_raises(RuntimeError) do
+        e.call({})
+      end
+      assert_equal [[se, :on_start],
+                    [se, :on_error],
+                    [:body, :close],
+                    [se, :on_finish],
+      ], events
+    end
+
     def test_evented_body_proxy_respond_to_each_matches_body
       app = lambda { |env| [200, {}, lambda { |stream| stream.close }] }
       e = Events.new app, []

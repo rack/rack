@@ -133,6 +133,7 @@ module Rack
         on_commit request, response
       rescue StandardError => e
         on_error request, response, e
+        body.close if body.respond_to?(:close)
         on_finish request, response
         raise
       end
