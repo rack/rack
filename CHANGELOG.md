@@ -40,6 +40,7 @@ All notable changes to this project will be documented in this file. For info on
 - Multipart parser: only use a parameter named `boundary` as the boundary, not one whose name merely ends in `boundary`. ([#2542](https://github.com/rack/rack/pull/2542))
 - `Rack::Builder#freeze_app` now also freezes the `run` app and the apps and middleware inside `map` blocks. ([#2591](https://github.com/rack/rack/issues/2591), [@tbsvttr](https://github.com/tbsvttr))
 - `Rack::Events` now closes the response body when an `on_commit` handler raises. ([#2589](https://github.com/rack/rack/issues/2589), [@tbsvttr](https://github.com/tbsvttr))
+- `Rack::Events` now calls `on_finish` when an `on_error` handler raises. ([#2589](https://github.com/rack/rack/issues/2589), [@tbsvttr](https://github.com/tbsvttr))
 
 ## [3.2.9] - 2026-11-20
 

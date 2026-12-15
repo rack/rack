@@ -165,6 +165,23 @@ module Rack
       ], events
     end
 
+    def test_finish_is_called_if_on_error_raises
+      events = []
+      app = lambda { |env| raise }
+      se1 = EventMiddleware.new events
+      se2 = EventMiddleware.new events
+      def se2.on_error(req, res, e); raise; end
+      e = Events.new app, [se1, se2]
+      assert_raises(RuntimeError) do
+        e.call({})
+      end
+      assert_equal [[se1, :on_start],
+                    [se2, :on_start],
+                    [se2, :on_finish],
+                    [se1, :on_finish],
+      ], events
+    end
+
     def test_evented_body_proxy_respond_to_each_matches_body
       app = lambda { |env| [200, {}, lambda { |stream| stream.close }] }
       e = Events.new app, []
