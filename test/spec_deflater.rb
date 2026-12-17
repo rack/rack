@@ -180,6 +180,20 @@ describe Rack::Deflater do
     end
   end
 
+  it 'does not finish the gzip stream when the body raises' do
+    app_body = Object.new
+    class << app_body; def each; yield('foo'); raise IOError; end; end
+    verify(200, app_body, 'gzip', 'skip_body_verify' => true) do |status, headers, body|
+      output = ''.dup
+      assert_raises(IOError) do
+        body.each { |part| output << part }
+      end
+      assert_raises(Zlib::Error) do
+        Zlib::GzipReader.new(StringIO.new(output)).read
+      end
+    end
+  end
+
   # TODO: This is really just a special case of the above...
   it 'be able to deflate String bodies' do
     verify(200, 'Hello world!', deflate_or_gzip) do |status, headers, body|
