@@ -37,6 +37,7 @@ All notable changes to this project will be documented in this file. For info on
 - `Rack::MethodOverride` now rescues `Rack::BadRequest` to avoid the middleware raising an exception for invalid request bodies. ([#2505](https://github.com/rack/rack/pull/2505), [@navidemad](https://github.com/navidemad))
 - Multipart parser: limit MIME header size check to the unread buffer region to avoid false `multipart mime part header too large` errors when previously read data accumulates in the scan buffer. ([#2392](https://github.com/rack/rack/pull/2392), [@alpaca-tc](https://github.com/alpaca-tc), [@willnet](https://github.com/willnet), [@krororo](https://github.com/krororo))
 - Multipart parser: add nil guards to prevent `NoMethodError` crashes when handling `Content-Disposition` without parameters and `Content-Type` parameters without '='. ([@haruki0409](https://github.com/haruki0409))
+- Multipart parser: close and unlink upload tempfiles when a multipart parse fails, instead of leaving them open or on disk. ([#2573](https://github.com/rack/rack/pull/2573), [@aeonframework](https://github.com/aeonframework))
 - Multipart parser: only use a parameter named `boundary` as the boundary, not one whose name merely ends in `boundary`. ([#2542](https://github.com/rack/rack/pull/2542))
 - `Rack::Builder#freeze_app` now also freezes the `run` app and the apps and middleware inside `map` blocks. ([#2591](https://github.com/rack/rack/issues/2591), [@tbsvttr](https://github.com/tbsvttr))
 
