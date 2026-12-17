@@ -1809,4 +1809,17 @@ content-type: image/png\r
     env.delete("CONTENT_TYPE")
     Rack::Multipart.parse_multipart(env).must_be_nil
   end
+
+  ["", ";", " ", "text/plain;;charset=utf-8", "text/plain;;x"].each do |content_type|
+    it "handles an empty media type or parameter in a part Content-Type: #{content_type.inspect}" do
+      data = "--AaB03x\r\nContent-Disposition: form-data; name=\"a\"\r\nContent-Type: #{content_type}\r\n\r\nvalue\r\n--AaB03x--\r\n"
+      options = {
+        "CONTENT_TYPE" => "multipart/form-data; boundary=AaB03x",
+        "CONTENT_LENGTH" => data.bytesize.to_s,
+        :input => StringIO.new(data)
+      }
+      env = Rack::MockRequest.env_for("/", options)
+      Rack::Multipart.parse_multipart(env)["a"].must_equal "value"
+    end
+  end
 end
