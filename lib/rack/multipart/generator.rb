@@ -15,7 +15,7 @@ module Rack
 
       def dump
         return nil if @first && !multipart?
-        return flattened_params unless @first
+        return flattened_params.to_h unless @first
 
         flattened_params.map do |name, file|
           if file.respond_to?(:original_filename)
@@ -50,27 +50,19 @@ module Rack
       end
 
       def flattened_params
-        @flattened_params ||= begin
-          h = Hash.new
-          @params.each do |key, value|
-            k = @first ? key.to_s : "[#{key}]"
+        @flattened_params ||= @params.each_with_object([]) do |(key, value), parts|
+          append_param(parts, @first ? key.to_s : "[#{key}]", value)
+        end
+      end
 
-            case value
-            when Array
-              value.map { |v|
-                Multipart.build_multipart(v, false).each { |subkey, subvalue|
-                  h["#{k}[]#{subkey}"] = subvalue
-                }
-              }
-            when Hash
-              Multipart.build_multipart(value, false).each { |subkey, subvalue|
-                h[k + subkey] = subvalue
-              }
-            else
-              h[k] = value
-            end
-          end
-          h
+      def append_param(parts, name, value)
+        case value
+        when Array
+          value.each { |item| append_param(parts, "#{name}[]", item) }
+        when Hash
+          value.each { |key, item| append_param(parts, "#{name}[#{key}]", item) }
+        else
+          parts << [name, value]
         end
       end
 
