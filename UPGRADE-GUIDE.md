@@ -270,7 +270,7 @@ This ensures middleware can predictably update headers as needed.
 
 Rack 3 requires all response headers to be lower case. This is to simplify
 fetching and updating response headers. Previously you had to use something like
-`Rack::HeadersHash`
+`Rack::Utils::HeaderHash`
 
 ```ruby
 def call(env)
