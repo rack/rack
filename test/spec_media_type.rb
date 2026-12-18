@@ -80,4 +80,11 @@ describe Rack::MediaType do
       Rack::MediaType.params(@content_type)['charset'].must_equal ''
     end
   end
+
+  describe 'when content_type contains only parameter delimiters' do
+    it '#params returns an empty hash' do
+      Rack::MediaType.params(';').must_equal({})
+      Rack::MediaType.params(',').must_equal({})
+    end
+  end
 end
