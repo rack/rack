@@ -34,7 +34,7 @@ module Rack
       def params(content_type)
         return {} if content_type.nil? || content_type.empty?
 
-        content_type.split(SPLIT_PATTERN)[1..-1].each_with_object({}) do |s, hsh|
+        content_type.split(SPLIT_PATTERN).drop(1).each_with_object({}) do |s, hsh|
           s.strip!
           k, v = s.split('=', 2)
           k.downcase!
