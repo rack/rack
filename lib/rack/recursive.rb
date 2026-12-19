@@ -55,7 +55,7 @@ module Rack
         raise ArgumentError, "can only include below #{@script_name}, not #{path}"
       end
 
-      env = env.merge(PATH_INFO => path,
+      env = env.merge(PATH_INFO => path[@script_name.size..],
                       SCRIPT_NAME => @script_name,
                       REQUEST_METHOD => GET,
                       "CONTENT_LENGTH" => "0", "CONTENT_TYPE" => "",

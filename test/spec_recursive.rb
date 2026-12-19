@@ -52,6 +52,25 @@ describe Rack::Recursive do
     res.body.must_equal "App2App1"
   end
 
+  it "allow for subrequests below a mount point" do
+    app2 = lambda { |env|
+      Rack::Response.new.finish do |res|
+        res.write "App2"
+        _, _, body = env['rack.recursive.include'].call(env, "/app/1")
+        body.each { |b|
+          res.write b
+        }
+      end
+    }
+    app = Rack::URLMap.new("/app" => recursive("/1" => @app1,
+                                               "/2" => app2))
+
+    res = Rack::MockRequest.new(app).get("/app/2")
+
+    res.must_be :ok?
+    res.body.must_equal "App2App1"
+  end
+
   it "raise error on requests not below the app" do
     app = Rack::URLMap.new("/app1" => @app1,
                            "/app" => recursive("/1" => @app1,
