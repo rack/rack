@@ -43,8 +43,27 @@ module Rack
     # Like URI escaping, but with %20 instead of +. Strictly speaking this is
     # true URI escaping.
     def escape_path(s)
-      URI_PARSER.escape s
+      return URI_PARSER.escape(s) unless s.is_a?(String)
+
+      # Same result as URI_PARSER.escape(s), with a lookup table instead of
+      # a block and sprintf for each unsafe character.
+      s.gsub(ESCAPE_PATH_UNSAFE, ESCAPE_PATH_TABLE).force_encoding(Encoding::US_ASCII)
     end
+
+    ESCAPE_PATH_UNSAFE = URI_PARSER.regexp[:UNSAFE]
+    ESCAPE_PATH_HEX = Array.new(256) { |b| sprintf("%%%02X", b).freeze }.freeze
+    ESCAPE_PATH_TABLE = Hash.new do |_, c|
+      # Not stored: the table holds only the ASCII characters below.
+      tmp = String.new
+      c.each_byte { |b| tmp << ESCAPE_PATH_HEX[b] }
+      tmp
+    end
+    (0..127).each do |b|
+      c = b.chr
+      ESCAPE_PATH_TABLE[c] = ESCAPE_PATH_HEX[b] if c =~ ESCAPE_PATH_UNSAFE
+    end
+    ESCAPE_PATH_TABLE.freeze
+    private_constant :ESCAPE_PATH_UNSAFE, :ESCAPE_PATH_HEX, :ESCAPE_PATH_TABLE
 
     # Unescapes the **path** component of a URI.  See Rack::Utils.unescape for
     # unescaping query parameters or form components.
