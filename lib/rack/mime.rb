@@ -292,6 +292,7 @@ module Rack
       ".jpm"       => "video/jpm",
       ".js"        => "text/javascript",
       ".json"      => "application/json",
+      ".jxl"       => "image/jxl",
       ".karbon"    => "application/vnd.kde.karbon",
       ".kfo"       => "application/vnd.kde.kformula",
       ".kia"       => "application/vnd.kidspiration",
