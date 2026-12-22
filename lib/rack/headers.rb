@@ -205,16 +205,14 @@ module Rack
       h
     end
 
-    def transform_keys(&block)
-      dup.transform_keys!(&block)
+    def transform_keys(*mapping, &block)
+      dup.transform_keys!(*mapping, &block)
     end
 
-    def transform_keys!
-      hash = self.class.new
-      each do |k, v|
-        hash[yield k] = v
-      end
-      replace(hash)
+    def transform_keys!(*mapping, &block)
+      return enum_for(__method__) { size } if mapping.empty? && !block
+
+      replace(to_h.transform_keys(*mapping, &block))
     end
 
     # Ruby < 3.0 does not provide Hash#except.
