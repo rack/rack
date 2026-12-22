@@ -262,6 +262,13 @@ class RackHeadersTest < Minitest::Spec
     assert_equal Rack::Headers['ab'=>'abss55', 'cd'=>'2', '3'=>'4'], @fh
     assert_equal Rack::Headers['ab'=>'abssabss55', 'cd'=>'2', '3'=>'4'], @fh.merge!({'ab'=>'ss'}){|k,ov,nv| [k,nv,ov].join}
     assert_equal Rack::Headers['ab'=>'abssabss55', 'cd'=>'2', '3'=>'4'], @fh
+    assert_equal Rack::Headers['ab'=>'1', 'cd'=>'2'], Rack::Headers.new.merge({'AB'=>'1'}, {'Cd'=>'2'})
+    assert_equal Rack::Headers['ab'=>'3'], Rack::Headers.new.merge({'AB'=>'1'}, {'aB'=>'2'}, {'Ab'=>'3'})
+    assert_equal Rack::Headers['ab'=>'ab21'], Rack::Headers['AB'=>'1'].merge({'aB'=>'2'}, {'Ab'=>'ab'}){|k,ov,nv| [nv,ov].join}
+    h = Rack::Headers.new
+    assert_same h, h.update({'AB'=>'1'}, {'CD'=>'2'})
+    assert_equal Rack::Headers['ab'=>'1', 'cd'=>'2'], h
+    assert_equal Rack::Headers['ab'=>'1', 'cd'=>'2'], h.merge!
   end
 
   def test_replace

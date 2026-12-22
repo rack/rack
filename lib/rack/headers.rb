@@ -154,8 +154,8 @@ module Rack
       hash
     end
 
-    def merge(hash, &block)
-      dup.merge!(hash, &block)
+    def merge(*hashes, &block)
+      dup.merge!(*hashes, &block)
     end
 
     def reject(&block)
@@ -183,12 +183,14 @@ module Rack
       dup.transform_values!(&block)
     end
 
-    def update(hash, &block)
-      hash.each do |key, value|
-        self[key] = if block_given? && include?(key)
-          block.call(key, self[key], value)
-        else
-          value
+    def update(*hashes, &block)
+      hashes.each do |hash|
+        hash.each do |key, value|
+          self[key] = if block_given? && include?(key)
+            block.call(key, self[key], value)
+          else
+            value
+          end
         end
       end
       self
