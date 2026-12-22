@@ -72,6 +72,23 @@ describe Rack::ShowExceptions do
     assert_match(res, /Invalid POST data/)
   end
 
+  it "handles invalid GET data exceptions" do
+    req = Rack::MockRequest.new(
+      show_exceptions(
+        lambda{|env| Rack::Request.new(env).GET }
+    ))
+
+    res = req.get("/?a=1&a[b]=2", "HTTP_ACCEPT" => "text/html")
+
+    res.must_be :server_error?
+    res.status.must_equal 500
+
+    assert_match(res, /ParameterTypeError/)
+    assert_match(res, /ShowExceptions/)
+    assert_match(res, /Invalid GET data/)
+    assert_match(res, /No POST data/)
+  end
+
   it "works with binary data in the Rack environment" do
     res = nil
 
