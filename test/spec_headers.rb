@@ -491,6 +491,13 @@ class RackHeadersTest < Minitest::Spec
     assert_equal('4', @fh['5'])
   end
 
+  def test_filter
+    assert_equal({'3' => '4', "ab" => '1', 'cd' => '2'}, @fh.filter{true})
+    assert_equal({'cd' => '2'}, @fh.filter{|k,v| k.start_with?('c')})
+    assert_instance_of(Rack::Headers, @fh.filter{true})
+    assert_equal('1', @fh.filter{true}['AB'])
+  end
+
   def test_filter!
     assert_nil @h.filter!{|k, v| true}
     assert_nil @fh.filter!{|k, v| true}
@@ -509,6 +516,8 @@ class RackHeadersTest < Minitest::Spec
       assert_equal(@fh, @fh.except)
       assert_equal(Rack::Headers['cD'=>'2', '3'=>'4'], @fh.except('AB', 5))
       assert_equal(Rack::Headers['AB'=>'1'], @fh.except('cD', '3'))
+      assert_instance_of(Rack::Headers, @fh.except('AB'))
+      assert_equal('2', @fh.except('AB')['CD'])
     end
   end
 end

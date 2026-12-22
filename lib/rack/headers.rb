@@ -174,6 +174,7 @@ module Rack
       hash.select!(&block)
       hash
     end
+    alias filter select
 
     def to_proc
       lambda{|x| self[x]}
@@ -220,7 +221,9 @@ module Rack
     # Ruby < 3.0 does not provide Hash#except.
     if Hash.method_defined?(:except) # simplecov:disable
       def except(*a)
-        super(*a.map!{|key| downcase_key(key)})
+        hash = dup
+        a.each{|key| hash.delete(key)}
+        hash
       end
     end
 
