@@ -138,6 +138,17 @@ describe Rack::QueryParser do
     query_parser.parse_nested_query("a[]#{brackets}=1&a[]#{brackets}=2").must_equal({"a" => [{brackets => "1"}, {brackets => "2"}]})
   end
 
+  it "preserves other limits when changing the depth limit" do
+    query_parser = Rack::QueryParser.make_default(32, bytesize_limit: 10, params_limit: 2).new_depth_limit(1)
+
+    query_parser.param_depth_limit.must_equal 1
+    query_parser.bytesize_limit.must_equal 10
+    query_parser.parse_query("a=1&b=2").must_equal("a" => "1", "b" => "2")
+    proc { query_parser.parse_nested_query("a[b]=1") }.must_raise Rack::QueryParser::QueryLimitError
+    proc { query_parser.parse_query("a&b&c") }.must_raise Rack::QueryParser::QueryLimitError
+    proc { query_parser.parse_query("a=#{'1' * 10}") }.must_raise Rack::QueryParser::QueryLimitError
+  end
+
   it "does not use quantified separator patterns" do
     # GHSA-f7cc-57h7-qrcg: a separator pattern such as /& */n allocates
     # backtracking state for every character matched by the quantifier.
