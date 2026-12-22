@@ -206,7 +206,9 @@ module Rack
     end
 
     def new_depth_limit(param_depth_limit)
-      self.class.new @params_class, param_depth_limit
+      query_parser = dup
+      query_parser.instance_variable_set(:@param_depth_limit, param_depth_limit)
+      query_parser
     end
 
     private
