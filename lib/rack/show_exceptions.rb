@@ -311,7 +311,7 @@ module Rack
         <h2>Request information</h2>
 
         <h3 id="get-info">GET</h3>
-        <% if req.GET and not req.GET.empty? %>
+        <% if ((req.GET and not req.GET.empty?) rescue (no_get_data = "Invalid GET data"; nil)) %>
           <table class="req">
             <thead>
               <tr>
@@ -329,7 +329,7 @@ module Rack
             </tbody>
           </table>
         <% else %>
-          <p>No GET data.</p>
+          <p><%= no_get_data || "No GET data" %>.</p>
         <% end %>
 
         <h3 id="post-info">POST</h3>
