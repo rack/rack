@@ -491,6 +491,29 @@ class RackHeadersTest < Minitest::Spec
     assert_equal('4', @fh['5'])
   end
 
+  if RUBY_VERSION >= '3.0'
+    def test_transform_keys_with_hash
+      fh = @fh.transform_keys({'ab'=>'Xy', 'cd'=>'dC'})
+      assert_instance_of(Rack::Headers, fh)
+      assert_equal(Rack::Headers['xy'=>'1', 'dc'=>'2', '3'=>'4'], fh)
+      assert_equal('1', fh['XY'])
+      assert_equal(Rack::Headers['xy'=>'1', 'cd'=>'2', 'z'=>'4'], @fh.transform_keys({'ab'=>'Xy'}){|k| k == '3' ? 'Z' : k})
+      @fh.transform_keys!({'cd'=>'Ef'})
+      assert_equal('2', @fh['EF'])
+    end
+  end
+
+  def test_transform_keys_without_block
+    enum = @fh.transform_keys
+    assert_kind_of(Enumerator, enum)
+    assert_equal(3, enum.size)
+    assert_equal('1', enum.each{|k| k.upcase}['aB'])
+    enum = @fh.transform_keys!
+    assert_kind_of(Enumerator, enum)
+    enum.each{|k| "x-#{k}"}
+    assert_equal('2', @fh['X-CD'])
+  end
+
   def test_filter!
     assert_nil @h.filter!{|k, v| true}
     assert_nil @fh.filter!{|k, v| true}
