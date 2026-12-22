@@ -90,6 +90,7 @@ module Rack
       @rewindable_io.binmode
       # simplecov:disable
       if filesystem_has_posix_semantics?
+        @rewindable_io.unlink
         raise 'Unlink failed. IO closed.' if @rewindable_io.closed?
         @unlinked = true
       end

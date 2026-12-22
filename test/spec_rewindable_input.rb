@@ -83,8 +83,7 @@ module RewindableTest
     tempfile = @rio.instance_variable_get(:@rewindable_io)
     tempfile.wont_be :nil?
     @rio.read(1)
-    tempfile2 = @rio.instance_variable_get(:@rewindable_io)
-    tempfile2.path.must_equal tempfile.path
+    assert_same tempfile, @rio.instance_variable_get(:@rewindable_io)
   end
 
   it "close the underlying tempfile upon calling #close" do
@@ -105,6 +104,18 @@ module RewindableTest
     tempfile = @rio.instance_variable_get(:@rewindable_io)
     @rio.close
     tempfile.must_be :closed?
+  end
+
+  it "not leave the tempfile on the filesystem after calling #close" do
+    path = nil
+    @rio.define_singleton_method(:filesystem_has_posix_semantics?) do
+      path = @rewindable_io.path
+      super()
+    end
+    @rio.read(1)
+    @rio.close
+    path.must_be_kind_of String
+    File.exist?(path).must_equal false
   end
 
   it "close the underlying tempfile upon calling #close when not using posix semantics" do
