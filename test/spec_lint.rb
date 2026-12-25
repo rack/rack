@@ -498,6 +498,15 @@ describe Rack::Lint do
     }.must_raise(Rack::Lint::LintError).
       message.must_equal "a header value must be a String or Array of Strings, but the value of 'foo' is a Object"
 
+    [:bar, Object.new, nil, 123, /bar/].each do |invalid_element|
+      lambda {
+        Rack::Lint.new(lambda { |env|
+                         [200, { "foo" => ["ok", invalid_element] }, []]
+                       }).call(env({}))
+      }.must_raise(Rack::Lint::LintError).
+        message.must_equal "a header value must be a String or Array of Strings, but the value of 'foo' contains a #{invalid_element.class}"
+    end
+
     lambda {
       Rack::Lint.new(lambda { |env|
                        [200, { "foo-bar" => "text\000plain" }, []]
@@ -561,6 +570,11 @@ describe Rack::Lint do
 
     app("foo" => Object.new).must_raise(Rack::Lint::LintError).
       message.must_equal "a header value must be a String or Array of Strings, but the value of 'foo' is a Object"
+
+    [:bar, Object.new, nil, 123, /bar/].each do |invalid_element|
+      app("foo" => ["ok", invalid_element]).must_raise(Rack::Lint::LintError).
+        message.must_equal "a header value must be a String or Array of Strings, but the value of 'foo' contains a #{invalid_element.class}"
+    end
 
     app("foo-bar" => "text\000plain").must_raise(Rack::Lint::LintError).
       message.must_match(/invalid header/)
