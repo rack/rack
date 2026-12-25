@@ -769,7 +769,12 @@ module Rack
             check_header_value(key, value)
           elsif value.kind_of?(Array)
             ## or an +Array+ of +String+ values, \
-            value.each{|value| check_header_value(key, value)}
+            value.each do |element|
+              unless element.kind_of?(String)
+                raise LintError, "a header value must be a String or Array of Strings, but the value of '#{key}' contains a #{element.class}"
+              end
+              check_header_value(key, element)
+            end
           else
             raise LintError, "a header value must be a String or Array of Strings, but the value of '#{key}' is a #{value.class}"
           end
